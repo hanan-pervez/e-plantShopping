@@ -1,68 +1,137 @@
-import React from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { removeItem, updateQuantity } from './CartSlice';
-import './CartItem.css';
+import React from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { removeItem, updateQuantity } from "./CartSlice";
+import "./CartItem.css";
 
-const CartItem = ({ onContinueShopping }) => {
-  const cart = useSelector(state => state.cart.items);
+function CartItem({ onContinueShopping }) {
   const dispatch = useDispatch();
+  const cartItems = useSelector((state) => state.cart.items);
 
-  // Calculate total amount for all products in the cart
-  const calculateTotalAmount = () => {
- 
-  };
+  const parseUnitCost = (costStr) =>
+    parseFloat(String(costStr).replace(/[^0-9.]/g, "")) || 0;
 
-  const handleContinueShopping = (e) => {
-   
-  };
+  const totalPlantsCount = cartItems.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
 
-
-
-  const handleIncrement = (item) => {
-  };
+  const totalCartAmount = cartItems.reduce(
+    (sum, item) => sum + parseUnitCost(item.cost) * item.quantity,
+    0
+  );
 
   const handleDecrement = (item) => {
-   
+    if (item.quantity > 1) {
+      dispatch(
+        updateQuantity({ name: item.name, quantity: item.quantity - 1 })
+      );
+    } else {
+      dispatch(removeItem(item.name));
+    }
   };
 
-  const handleRemove = (item) => {
+  const handleIncrement = (item) => {
+    dispatch(
+      updateQuantity({ name: item.name, quantity: item.quantity + 1 })
+    );
   };
 
-  // Calculate total cost based on quantity for an item
-  const calculateTotalCost = (item) => {
+  const handleDelete = (name) => {
+    dispatch(removeItem(name));
+  };
+
+  const handleCheckout = () => {
+    alert("Checkout feature coming soon!");
   };
 
   return (
-    <div className="cart-container">
-      <h2 style={{ color: 'black' }}>Total Cart Amount: ${calculateTotalAmount()}</h2>
-      <div>
-        {cart.map(item => (
-          <div className="cart-item" key={item.name}>
-            <img className="cart-item-image" src={item.image} alt={item.name} />
-            <div className="cart-item-details">
-              <div className="cart-item-name">{item.name}</div>
-              <div className="cart-item-cost">{item.cost}</div>
-              <div className="cart-item-quantity">
-                <button className="cart-item-button cart-item-button-dec" onClick={() => handleDecrement(item)}>-</button>
-                <span className="cart-item-quantity-value">{item.quantity}</span>
-                <button className="cart-item-button cart-item-button-inc" onClick={() => handleIncrement(item)}>+</button>
+    <main className="cart-page-main">
+      <div className="cart-summary-banner">
+        <div className="cart-total-amount">
+          Total Cart Amount: ${totalCartAmount}
+        </div>
+        <div className="cart-total-plants">
+          Total Plants in Cart: {totalPlantsCount}
+        </div>
+      </div>
+
+      {cartItems.length === 0 ? (
+        <div className="cart-empty-state">
+          <p>Your shopping cart is currently empty.</p>
+        </div>
+      ) : (
+        <div className="cart-items-container">
+          {cartItems.map((item) => {
+            const unitCost = parseUnitCost(item.cost);
+            const itemSubtotal = unitCost * item.quantity;
+
+            return (
+              <div key={item.name} className="cart-card">
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  className="cart-card-img"
+                />
+                <div className="cart-card-body">
+                  <h3 className="cart-card-title">{item.name}</h3>
+                  <div className="cart-card-unit">${unitCost}</div>
+
+                  <div className="cart-qty-controls">
+                    <button
+                      type="button"
+                      className="qty-btn"
+                      onClick={() => handleDecrement(item)}
+                      aria-label={`Decrease quantity of ${item.name}`}
+                    >
+                      &minus;
+                    </button>
+                    <span className="qty-number">{item.quantity}</span>
+                    <button
+                      type="button"
+                      className="qty-btn"
+                      onClick={() => handleIncrement(item)}
+                      aria-label={`Increase quantity of ${item.name}`}
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <div className="cart-card-subtotal">
+                    Total: ${itemSubtotal}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="delete-item-btn"
+                    onClick={() => handleDelete(item.name)}
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
-              <div className="cart-item-total">Total: ${calculateTotalCost(item)}</div>
-              <button className="cart-item-delete" onClick={() => handleRemove(item)}>Delete</button>
-            </div>
-          </div>
-        ))}
+            );
+          })}
+        </div>
+      )}
+
+      <div className="cart-actions">
+        <button
+          type="button"
+          className="continue-btn"
+          onClick={onContinueShopping}
+        >
+          Continue Shopping
+        </button>
+        <button
+          type="button"
+          className="checkout-btn"
+          onClick={handleCheckout}
+        >
+          Checkout
+        </button>
       </div>
-      <div style={{ marginTop: '20px', color: 'black' }} className='total_cart_amount'></div>
-      <div className="continue_shopping_btn">
-        <button className="get-started-button" onClick={(e) => handleContinueShopping(e)}>Continue Shopping</button>
-        <br />
-        <button className="get-started-button1">Checkout</button>
-      </div>
-    </div>
+    </main>
   );
-};
+}
 
 export default CartItem;
-
-
